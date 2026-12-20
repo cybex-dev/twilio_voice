@@ -436,6 +436,28 @@ from an unregistered client.
 TwilioVoicePlatform.instance.setDefaultCallerName(String callerName)
 ```
 
+#### Incoming call display (Android, iOS)
+
+If one device is registered on several identities (for example one per account or per team), the
+user can't see which identity is being called. You can choose what the incoming call screen shows:
+
+| Mode | Shows | |
+|---|---|---|
+| `IncomingCallDisplay.caller` | `+15551234567` | default |
+| `IncomingCallDisplay.callerAndRecipient` | `+15551234567 · Sales` | |
+| `IncomingCallDisplay.recipient` | `Sales` | |
+
+```
+TwilioVoicePlatform.instance.setIncomingCallDisplay(IncomingCallDisplay.callerAndRecipient)
+```
+
+The recipient name is found with `__TWI_RECIPIENT_NAME` -> `resolve(__TWI_RECIPIENT_ID)` ->
+`registered client (to)`. So you can register a name for each identity with `registerClient`. If
+no name is found, only the caller is shown.
+
+Note: on Android only the display name changes. The call's address stays the caller's number, so a
+dialer may still show the contact's name for a known caller.
+
 ### Call Events
 
 use stream `TwilioVoicePlatform.instance.callEventsListener` to receive events from the TwilioSDK such as
@@ -489,6 +511,8 @@ The following rules are applied to determine the caller/recipient name, which is
 ##### Incoming Calls:
 
 `__TWI_CALLER_NAME` -> `resolve(__TWI_CALLER_ID)` -> (phone number) -> `registered client (from)` -> `defaultCaller name` -> `"Unknown Caller"`
+
+With [`setIncomingCallDisplay`](#incoming-call-display-android-ios), the recipient's name can be added after it, or shown instead of it.
 
 
 ##### Outgoing Calls:

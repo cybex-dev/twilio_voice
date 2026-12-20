@@ -12,6 +12,7 @@ class StorageImpl(ctx: Context) : Storage {
     private val kRejectOnNoPermissions: String = "rejectOnNoPermissions"
     private val kShowNotifications: String = "show-notifications"
     private val kAllowIncomingWhileBusy: String = "allowIncomingWhileBusy"
+    private val kIncomingCallDisplay: String = "incomingCallDisplay"
 
     override var defaultCaller
         get() = prefs.getString(kDefaultCaller, null)
@@ -35,6 +36,14 @@ class StorageImpl(ctx: Context) : Storage {
         set(value) {
             val editor = prefs.edit()
             editor.putBoolean(kAllowIncomingWhileBusy, value)
+            editor.apply()
+        }
+
+    override var incomingCallDisplay
+        get() = prefs.getString(kIncomingCallDisplay, null) ?: Constants.INCOMING_CALL_DISPLAY_CALLER
+        set(value) {
+            val editor = prefs.edit()
+            editor.putString(kIncomingCallDisplay, value)
             editor.apply()
         }
 

@@ -9,6 +9,7 @@ export './models/active_call.dart';
 export './models/call_event.dart';
 export './models/call_quality_warning.dart';
 export './models/call_quality_event.dart';
+export './models/incoming_call_display.dart';
 
 class TwilioVoice extends MethodChannelTwilioVoice {
   

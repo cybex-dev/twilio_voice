@@ -159,6 +159,22 @@ abstract class TwilioVoicePlatform extends SharedPlatformInterface {
   /// Whether incoming calls are raised while already on a call. Defaults to true.
   Future<bool> getAllowIncomingWhileBusy();
 
+  /// What the incoming call screen shows: only the caller (the default), the caller and then who
+  /// is being called (the recipient), e.g. "+15551234567 · Sales", or only the recipient. Showing
+  /// the recipient helps when one device is registered on several identities, so the user sees
+  /// which one rings.
+  ///
+  /// The recipient name is resolved as: `__TWI_RECIPIENT_NAME` -> `resolve(__TWI_RECIPIENT_ID)` ->
+  /// `registered client (to)`. If none of these gives a name, only the caller is shown.
+  ///
+  /// Only available on Android and iOS.
+  Future<bool> setIncomingCallDisplay(IncomingCallDisplay display);
+
+  /// What the incoming call screen shows. Defaults to [IncomingCallDisplay.caller].
+  ///
+  /// Only available on Android and iOS.
+  Future<IncomingCallDisplay> getIncomingCallDisplay();
+
   /// Returns true if call is rejected when no `CALL_PHONE` permissions are granted nor Phone Account (via `isPhoneAccountEnabled`) is registered. Defaults to false.
   ///
   /// Only available on Android

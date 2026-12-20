@@ -17,5 +17,13 @@ object Constants {
     const val PARAM_CONNECT_PARAMS: String = "params"
 
     const val kDefaultCaller: String = "defaultCaller"
+
+    // Incoming call display modes, see setIncomingCallDisplay.
+    const val INCOMING_CALL_DISPLAY_CALLER: String = "caller"
+    const val INCOMING_CALL_DISPLAY_CALLER_AND_RECIPIENT: String = "callerAndRecipient"
+    const val INCOMING_CALL_DISPLAY_RECIPIENT: String = "recipient"
+    val INCOMING_CALL_DISPLAY_MODES = setOf(
+        INCOMING_CALL_DISPLAY_CALLER, INCOMING_CALL_DISPLAY_CALLER_AND_RECIPIENT, INCOMING_CALL_DISPLAY_RECIPIENT,
+    )
     const val kDEVICETOKEN: String = "DEVICETOKEN"
 }

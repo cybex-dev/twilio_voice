@@ -1087,6 +1087,41 @@ class TwilioVoicePlugin : FlutterPlugin, MethodCallHandler, EventChannel.StreamH
                 }
             }
 
+            TVMethodChannels.SET_INCOMING_CALL_DISPLAY -> {
+                val display = call.argument<String>("display")?.takeIf { it in Constants.INCOMING_CALL_DISPLAY_MODES } ?: run {
+                    result.error(
+                        FlutterErrorCodes.MALFORMED_ARGUMENTS,
+                        "No valid 'display' provided",
+                        null
+                    )
+                    return@onMethodCall
+                }
+
+                storage?.let {
+                    Log.d(TAG, "onMethodCall: incomingCallDisplay is $display")
+                    it.incomingCallDisplay = display
+                    result.success(true)
+                } ?: run {
+                    Log.e(
+                        TAG,
+                        "Storage is null, cannot set incomingCallDisplay. Has Storage been initialized?"
+                    )
+                    result.success(false)
+                }
+            }
+
+            TVMethodChannels.GET_INCOMING_CALL_DISPLAY -> {
+                storage?.let {
+                    result.success(it.incomingCallDisplay)
+                } ?: run {
+                    Log.e(
+                        TAG,
+                        "Storage is null, cannot get incomingCallDisplay. Has Storage been initialized?"
+                    )
+                    result.success(Constants.INCOMING_CALL_DISPLAY_CALLER)
+                }
+            }
+
             TVMethodChannels.IS_REJECTING_CALL_ON_NO_PERMISSIONS -> {
                 storage?.let {
                     result.success(it.rejectOnNoPermissions)
