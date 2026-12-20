@@ -1165,12 +1165,12 @@ public class SwiftTwilioVoicePlugin: NSObject, FlutterPlugin,  FlutterStreamHand
     func incomingDisplayName(_ caller: String, to: String, params: [String: Any]?) -> String {
         let display = UserDefaults.standard.string(forKey: incomingCallDisplayKey) ?? "caller"
         guard display != "caller" else { return caller }
-        var recipient: String?
-        if let recipientName = params?["__TWI_RECIPIENT_NAME"] as? String, !recipientName.isEmpty {
-            recipient = recipientName
-        } else if let id = params?["__TWI_RECIPIENT_ID"] as? String, !id.isEmpty {
+        // Each step only applies when the one before it gives no name, as on Android.
+        var recipient = params?["__TWI_RECIPIENT_NAME"] as? String
+        if recipient?.isEmpty ?? true, let id = params?["__TWI_RECIPIENT_ID"] as? String, !id.isEmpty {
             recipient = clients[id.replacingOccurrences(of: "client:", with: "")]
-        } else if to.hasPrefix("client:") {
+        }
+        if recipient?.isEmpty ?? true, to.hasPrefix("client:") {
             recipient = clients[String(to.dropFirst("client:".count))]
         }
         guard let recipient = recipient, !recipient.isEmpty else { return caller }

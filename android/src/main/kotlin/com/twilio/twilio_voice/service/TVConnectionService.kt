@@ -830,7 +830,7 @@ class TVConnectionService : ConnectionService() {
         val display = storage.incomingCallDisplay
         if (display == Constants.INCOMING_CALL_DISPLAY_CALLER) return caller
         val recipient = params.customParameters[TVParameters.PARAM_RECIPIENT_NAME]?.takeIf { it.isNotEmpty() }
-            ?: params.customParameters[TVParameters.PARAM_RECIPIENT_ID]?.let { storage.getRegisteredClient(it.removePrefix("client:")) }
+            ?: params.customParameters[TVParameters.PARAM_RECIPIENT_ID]?.let { storage.getRegisteredClient(it.removePrefix("client:")) }?.takeIf { it.isNotEmpty() }
             ?: params.toRaw.takeIf { it.startsWith("client:") }?.let { storage.getRegisteredClient(it.removePrefix("client:")) }
         if (recipient.isNullOrEmpty()) return caller
         return if (display == Constants.INCOMING_CALL_DISPLAY_RECIPIENT) recipient else "$caller · $recipient"
