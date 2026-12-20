@@ -143,6 +143,9 @@ public class SwiftTwilioVoicePlugin: NSObject, FlutterPlugin,  FlutterStreamHand
             self.accessToken = token;
             guard let deviceToken = deviceToken else {
                 self.sendPhoneCallEvents(description: "LOG|Device token is nil. Cannot register for VoIP push notifications.", isError: false)
+                // Still complete the call: Dart awaits it. The access token is kept and is
+                // registered once PushKit delivers a device token (pushRegistry(didUpdate:)).
+                result(true)
                 return
             }
             if let token = accessToken {
