@@ -265,6 +265,32 @@ class MethodChannelTwilioVoice extends TwilioVoicePlatform {
     return _channel.invokeMethod<bool?>('getAllowIncomingWhileBusy', {}).then<bool>((bool? value) => value ?? true);
   }
 
+  /// Whether the incoming call screen also shows the recipient's name, after the caller's name.
+  /// Defaults to false.
+  ///
+  /// Only available on Android and iOS
+  @override
+  Future<bool> setShowRecipientOnIncoming({bool show = false}) {
+    if (!_supportsRecipientOnIncoming) {
+      return Future.value(false);
+    }
+    return _channel.invokeMethod<bool?>('setShowRecipientOnIncoming', {"show": show}).then<bool>((bool? value) => value ?? false);
+  }
+
+  /// Whether the incoming call screen also shows the recipient's name. Defaults to false.
+  ///
+  /// Only available on Android and iOS
+  @override
+  Future<bool> getShowRecipientOnIncoming() {
+    if (!_supportsRecipientOnIncoming) {
+      return Future.value(false);
+    }
+    return _channel.invokeMethod<bool?>('getShowRecipientOnIncoming', {}).then<bool>((bool? value) => value ?? false);
+  }
+
+  bool get _supportsRecipientOnIncoming =>
+      !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+
   /// Returns true if call is rejected when no `CALL_PHONE` permissions are granted nor Phone Account (via `isPhoneAccountEnabled`) is registered. Defaults to false.
   ///
   /// Only available on Android

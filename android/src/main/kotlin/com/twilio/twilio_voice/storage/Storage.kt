@@ -45,6 +45,13 @@ interface Storage {
     var allowIncomingWhileBusy: Boolean
 
     /**
+     * If true, the incoming call screen shows the recipient's name after the caller's name, when
+     * one can be resolved. Default is false.
+     * @return true to show the recipient's name on incoming calls.
+     */
+    var showRecipientOnIncoming: Boolean
+
+    /**
      * Get the default caller name, if not set, return the default [Constants.DEFAULT_UNKNOWN_CALLER]
      * @param id: the id of the registered client
      * @return the default caller name

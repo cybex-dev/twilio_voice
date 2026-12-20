@@ -1087,6 +1087,41 @@ class TwilioVoicePlugin : FlutterPlugin, MethodCallHandler, EventChannel.StreamH
                 }
             }
 
+            TVMethodChannels.SET_SHOW_RECIPIENT_ON_INCOMING -> {
+                val show = call.argument<Boolean>("show") ?: run {
+                    result.error(
+                        FlutterErrorCodes.MALFORMED_ARGUMENTS,
+                        "No 'show' provided or invalid type",
+                        null
+                    )
+                    return@onMethodCall
+                }
+
+                storage?.let {
+                    Log.d(TAG, "onMethodCall: showRecipientOnIncoming is $show")
+                    it.showRecipientOnIncoming = show
+                    result.success(true)
+                } ?: run {
+                    Log.e(
+                        TAG,
+                        "Storage is null, cannot set showRecipientOnIncoming. Has Storage been initialized?"
+                    )
+                    result.success(false)
+                }
+            }
+
+            TVMethodChannels.GET_SHOW_RECIPIENT_ON_INCOMING -> {
+                storage?.let {
+                    result.success(it.showRecipientOnIncoming)
+                } ?: run {
+                    Log.e(
+                        TAG,
+                        "Storage is null, cannot get showRecipientOnIncoming. Has Storage been initialized?"
+                    )
+                    result.success(false)
+                }
+            }
+
             TVMethodChannels.IS_REJECTING_CALL_ON_NO_PERMISSIONS -> {
                 storage?.let {
                     result.success(it.rejectOnNoPermissions)

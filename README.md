@@ -436,6 +436,20 @@ from an unregistered client.
 TwilioVoicePlatform.instance.setDefaultCallerName(String callerName)
 ```
 
+#### Show the recipient on incoming calls (Android, iOS)
+
+If one device is registered on several identities (for example one per account or per team), the
+user can't see which identity is being called. Turn this on to show the recipient's name after the
+caller's name on the incoming call screen, e.g. `+15551234567 · Sales`. It is off by default.
+
+```
+TwilioVoicePlatform.instance.setShowRecipientOnIncoming(show: true)
+```
+
+The recipient name is found with `__TWI_RECIPIENT_NAME` -> `resolve(__TWI_RECIPIENT_ID)` ->
+`registered client (to)`. So you can register a name for each identity with `registerClient`. If
+no name is found, only the caller's name is shown.
+
 ### Call Events
 
 use stream `TwilioVoicePlatform.instance.callEventsListener` to receive events from the TwilioSDK such as
@@ -489,6 +503,8 @@ The following rules are applied to determine the caller/recipient name, which is
 ##### Incoming Calls:
 
 `__TWI_CALLER_NAME` -> `resolve(__TWI_CALLER_ID)` -> (phone number) -> `registered client (from)` -> `defaultCaller name` -> `"Unknown Caller"`
+
+With [`setShowRecipientOnIncoming`](#show-the-recipient-on-incoming-calls-android-ios) turned on, the recipient's name is added after it.
 
 
 ##### Outgoing Calls:

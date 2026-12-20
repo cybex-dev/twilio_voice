@@ -811,7 +811,25 @@ class TVConnectionService : ConnectionService() {
         }
         val name = if(connection.callDirection == CallDirection.OUTGOING) params.to else params.from
         connection.setAddress(Uri.fromParts(PhoneAccount.SCHEME_TEL, name, null), TelecomManager.PRESENTATION_ALLOWED)
-        connection.setCallerDisplayName(name, TelecomManager.PRESENTATION_ALLOWED)
+        val displayName = if (connection.callDirection == CallDirection.OUTGOING) name else withRecipientName(name, params)
+        connection.setCallerDisplayName(displayName, TelecomManager.PRESENTATION_ALLOWED)
+    }
+
+    /**
+     * Adds the recipient's name after the caller's name on an incoming call, e.g. "+15551234567 · Sales",
+     * if enabled with `setShowRecipientOnIncoming` and a name can be resolved:
+     * `__TWI_RECIPIENT_NAME` -> registered client of `__TWI_RECIPIENT_ID` -> registered client of `to`.
+     * Only the display name changes: the address stays the caller, so the dialer still matches a contact.
+     * @param name The caller's name.
+     * @param params The call's parameters.
+     */
+    private fun withRecipientName(name: String, params: TVParameters): String {
+        val storage: Storage = StorageImpl(applicationContext)
+        if (!storage.showRecipientOnIncoming) return name
+        val recipient = params.customParameters[TVParameters.PARAM_RECIPIENT_NAME]?.takeIf { it.isNotEmpty() }
+            ?: params.customParameters[TVParameters.PARAM_RECIPIENT_ID]?.let { storage.getRegisteredClient(it.removePrefix("client:")) }
+            ?: params.toRaw.takeIf { it.startsWith("client:") }?.let { storage.getRegisteredClient(it.removePrefix("client:")) }
+        return if (recipient.isNullOrEmpty()) name else "$name · $recipient"
     }
 
     private fun sendBroadcastEvent(ctx: Context, event: String, callSid: String?, extras: Bundle? = null) {
