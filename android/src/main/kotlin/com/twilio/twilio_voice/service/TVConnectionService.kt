@@ -16,6 +16,7 @@ import android.util.Log
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.twilio.twilio_voice.R
 import com.twilio.twilio_voice.call.TVCallInviteParametersImpl
+import com.twilio.twilio_voice.constants.Constants
 import com.twilio.twilio_voice.call.TVCallParametersImpl
 import com.twilio.twilio_voice.call.TVParameters
 import com.twilio.twilio_voice.fcm.VoiceFirebaseMessagingService
@@ -811,25 +812,28 @@ class TVConnectionService : ConnectionService() {
         }
         val name = if(connection.callDirection == CallDirection.OUTGOING) params.to else params.from
         connection.setAddress(Uri.fromParts(PhoneAccount.SCHEME_TEL, name, null), TelecomManager.PRESENTATION_ALLOWED)
-        val displayName = if (connection.callDirection == CallDirection.OUTGOING) name else withRecipientName(name, params)
+        val displayName = if (connection.callDirection == CallDirection.OUTGOING) name else incomingDisplayName(name, params)
         connection.setCallerDisplayName(displayName, TelecomManager.PRESENTATION_ALLOWED)
     }
 
     /**
-     * Adds the recipient's name after the caller's name on an incoming call, e.g. "+15551234567 · Sales",
-     * if enabled with `setShowRecipientOnIncoming` and a name can be resolved:
-     * `__TWI_RECIPIENT_NAME` -> registered client of `__TWI_RECIPIENT_ID` -> registered client of `to`.
-     * Only the display name changes: the address stays the caller, so the dialer still matches a contact.
-     * @param name The caller's name.
+     * The name shown for an incoming call, as chosen with `setIncomingCallDisplay`: the caller (the default),
+     * the caller then the recipient (e.g. "+15551234567 · Sales") or only the recipient. The recipient's name is
+     * `__TWI_RECIPIENT_NAME` -> registered client of `__TWI_RECIPIENT_ID` -> registered client of `to`; without
+     * one, only the caller is shown. Only the display name changes: the address stays the caller, so the dialer
+     * still matches a contact.
+     * @param caller The caller's name.
      * @param params The call's parameters.
      */
-    private fun withRecipientName(name: String, params: TVParameters): String {
+    private fun incomingDisplayName(caller: String, params: TVParameters): String {
         val storage: Storage = StorageImpl(applicationContext)
-        if (!storage.showRecipientOnIncoming) return name
+        val display = storage.incomingCallDisplay
+        if (display == Constants.INCOMING_CALL_DISPLAY_CALLER) return caller
         val recipient = params.customParameters[TVParameters.PARAM_RECIPIENT_NAME]?.takeIf { it.isNotEmpty() }
             ?: params.customParameters[TVParameters.PARAM_RECIPIENT_ID]?.let { storage.getRegisteredClient(it.removePrefix("client:")) }
             ?: params.toRaw.takeIf { it.startsWith("client:") }?.let { storage.getRegisteredClient(it.removePrefix("client:")) }
-        return if (recipient.isNullOrEmpty()) name else "$name · $recipient"
+        if (recipient.isNullOrEmpty()) return caller
+        return if (display == Constants.INCOMING_CALL_DISPLAY_RECIPIENT) recipient else "$caller · $recipient"
     }
 
     private fun sendBroadcastEvent(ctx: Context, event: String, callSid: String?, extras: Bundle? = null) {

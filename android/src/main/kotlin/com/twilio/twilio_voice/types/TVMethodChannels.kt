@@ -48,8 +48,8 @@ enum class TVMethodChannels(val method: String) {
     REJECT_CALL_ON_NO_PERMISSIONS("rejectCallOnNoPermissions"),
     SET_ALLOW_INCOMING_WHILE_BUSY("setAllowIncomingWhileBusy"),
     GET_ALLOW_INCOMING_WHILE_BUSY("getAllowIncomingWhileBusy"),
-    SET_SHOW_RECIPIENT_ON_INCOMING("setShowRecipientOnIncoming"),
-    GET_SHOW_RECIPIENT_ON_INCOMING("getShowRecipientOnIncoming"),
+    SET_INCOMING_CALL_DISPLAY("setIncomingCallDisplay"),
+    GET_INCOMING_CALL_DISPLAY("getIncomingCallDisplay"),
     IS_REJECTING_CALL_ON_NO_PERMISSIONS("isRejectingCallOnNoPermissions"),
     UPDATE_CALLKIT_ICON("updateCallKitIcon"),
     CONNECT("connect");

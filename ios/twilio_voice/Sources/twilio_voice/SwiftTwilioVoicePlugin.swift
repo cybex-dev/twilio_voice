@@ -20,7 +20,9 @@ public class SwiftTwilioVoicePlugin: NSObject, FlutterPlugin,  FlutterStreamHand
     final let defaultCallKitIcon = "callkit_icon"
     final let callLoggingEnabledKey = "TV_CALL_LOGGING_ENABLED"
     final let allowIncomingWhileBusyKey = "TV_ALLOW_INCOMING_WHILE_BUSY"
-    final let showRecipientOnIncomingKey = "TV_SHOW_RECIPIENT_ON_INCOMING"
+    final let incomingCallDisplayKey = "TV_INCOMING_CALL_DISPLAY"
+    /// Incoming call display modes, see `setIncomingCallDisplay`.
+    final let incomingCallDisplayModes: Set<String> = ["caller", "callerAndRecipient", "recipient"]
     var callKitIcon: String?
 
     var _result: FlutterResult?
@@ -409,16 +411,16 @@ public class SwiftTwilioVoicePlugin: NSObject, FlutterPlugin,  FlutterStreamHand
             }
             UserDefaults.standard.set(allow, forKey: allowIncomingWhileBusyKey)
             result(true)
-        } else if flutterCall.method == "setShowRecipientOnIncoming" {
-            guard let show = arguments["show"] as? Bool else {
-                result(FlutterError(code: "MALFORMED_ARGUMENTS", message: "No 'show' argument provided or invalid type", details: nil))
+        } else if flutterCall.method == "setIncomingCallDisplay" {
+            guard let display = arguments["display"] as? String, incomingCallDisplayModes.contains(display) else {
+                result(FlutterError(code: "MALFORMED_ARGUMENTS", message: "No valid 'display' argument provided", details: nil))
                 return
             }
-            UserDefaults.standard.set(show, forKey: showRecipientOnIncomingKey)
+            UserDefaults.standard.set(display, forKey: incomingCallDisplayKey)
             result(true)
             return
-        } else if flutterCall.method == "getShowRecipientOnIncoming" {
-            result(UserDefaults.standard.optionalBool(forKey: showRecipientOnIncomingKey) ?? false)
+        } else if flutterCall.method == "getIncomingCallDisplay" {
+            result(UserDefaults.standard.string(forKey: incomingCallDisplayKey) ?? "caller")
             return
         } else if flutterCall.method == "getAllowIncomingWhileBusy" {
             // Mirror the default used by callInviteReceived when the key was never set.
@@ -1152,15 +1154,17 @@ public class SwiftTwilioVoicePlugin: NSObject, FlutterPlugin,  FlutterStreamHand
         return !digits.isEmpty && digits.allSatisfy { $0.isNumber }
     }
 
-    /// Adds the recipient's name after the caller's name on an incoming call, e.g. "+15551234567 · Sales",
-    /// if enabled with `setShowRecipientOnIncoming` and a name can be resolved:
-    /// `__TWI_RECIPIENT_NAME` -> registered client of `__TWI_RECIPIENT_ID` -> registered client of `to`.
+    /// The name shown for an incoming call, as chosen with `setIncomingCallDisplay`: the caller (the
+    /// default), the caller then the recipient (e.g. "+15551234567 · Sales") or only the recipient.
+    /// The recipient's name is `__TWI_RECIPIENT_NAME` -> registered client of `__TWI_RECIPIENT_ID` ->
+    /// registered client of `to`; without one, only the caller is shown.
     ///
-    /// - Parameter name: the caller's name.
+    /// - Parameter caller: the caller's name.
     /// - Parameter to: the raw `to` of the call invite, e.g. `client:alice`.
     /// - Parameter params: the call's custom parameters.
-    func withRecipientName(_ name: String, to: String, params: [String: Any]?) -> String {
-        guard UserDefaults.standard.optionalBool(forKey: showRecipientOnIncomingKey) ?? false else { return name }
+    func incomingDisplayName(_ caller: String, to: String, params: [String: Any]?) -> String {
+        let display = UserDefaults.standard.string(forKey: incomingCallDisplayKey) ?? "caller"
+        guard display != "caller" else { return caller }
         var recipient: String?
         if let recipientName = params?["__TWI_RECIPIENT_NAME"] as? String, !recipientName.isEmpty {
             recipient = recipientName
@@ -1169,8 +1173,8 @@ public class SwiftTwilioVoicePlugin: NSObject, FlutterPlugin,  FlutterStreamHand
         } else if to.hasPrefix("client:") {
             recipient = clients[String(to.dropFirst("client:".count))]
         }
-        guard let recipient = recipient, !recipient.isEmpty else { return name }
-        return "\(name) · \(recipient)"
+        guard let recipient = recipient, !recipient.isEmpty else { return caller }
+        return display == "recipient" ? recipient : "\(caller) · \(recipient)"
     }
 
     func reportIncomingCall(from: String, to: String = "", uuid: UUID, params: [String: Any]? = nil) {
@@ -1181,7 +1185,7 @@ public class SwiftTwilioVoicePlugin: NSObject, FlutterPlugin,  FlutterStreamHand
 
         let callUpdate = CXCallUpdate()
         callUpdate.remoteHandle = callHandle
-        callUpdate.localizedCallerName = withRecipientName(resolveCallerName(handle: from, params: params), to: to, params: params)
+        callUpdate.localizedCallerName = incomingDisplayName(resolveCallerName(handle: from, params: params), to: to, params: params)
         callUpdate.supportsDTMF = true
         callUpdate.supportsHolding = true
         callUpdate.supportsGrouping = false
